@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost; base-uri 'none'; form-action 'none'" />
+    <title>Local box status</title>
+    <link rel="stylesheet" href="./workspace.css" />
+    <script type="module" src="./box.mjs"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Local box status</h1>
+      <p id="endpoints" role="status">Checking box…</p>
+      <ul id="routes"></ul>
+      <button id="refresh" type="button">Refresh</button>
+      <p><a id="open-box" hidden>Open box</a></p>
+      <p><a href="./offline.html">Workspaces</a></p>
+    </main>
+  </body>
+</html>

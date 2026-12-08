@@ -203,6 +203,17 @@ pub fn is_local_asset(url: &Url) -> bool {
     url.scheme() == "tauri" || url.host_str() == Some("tauri.localhost")
 }
 
+/// The IPC capability is local-only. Also restrict each command to its asset.
+pub fn is_bundled_page(url: &Url, page: &str) -> bool {
+    matches!(
+        (url.scheme(), url.host_str()),
+        ("tauri", Some("localhost")) | ("http" | "https", Some("tauri.localhost"))
+    ) && url.port().is_none()
+        && url.username().is_empty()
+        && url.password().is_none()
+        && url.path().strip_prefix('/') == Some(page)
+}
+
 /// The full stay-in-webview decision used by the window's navigation
 /// handler: local assets are always fine, everything else must resolve to
 /// a configured Kairmel / Marché origin or a GitHub sign-in endpoint.
@@ -213,6 +224,22 @@ pub fn should_stay_in_webview(url: &Url, allowed_origins: &[Url]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn status_command_accepts_only_its_bundled_page() {
+        for raw in ["tauri://localhost/box.html", "http://tauri.localhost/box.html"] {
+            assert!(is_bundled_page(&Url::parse(raw).unwrap(), "box.html"));
+        }
+        for raw in [
+            "tauri://other/box.html",
+            "http://tauri.localhost:8000/box.html",
+            "tauri://localhost/offline.html",
+            "https://growthlooplab.com/box.html",
+            "http://127.0.0.1:8000/box.html",
+        ] {
+            assert!(!is_bundled_page(&Url::parse(raw).unwrap(), "box.html"));
+        }
+    }
 
     // --- validate_kairmel_url ---------------------------------------------
 

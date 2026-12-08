@@ -1,9 +1,10 @@
 # Kairmel shell
 
-A thin Tauri 2 window around the Kairmel web app. Kairmel's product *is* the
-web app (creator and merchant workspaces); this shell
-only installs, launches and hosts it — there is no bundled UI, no sidecar,
-no local server. Windows desktop and Android share the same hosted web app.
+A thin Tauri 2 shell for Kairmel, Comma, Gloop/Boo and receptionist, and the
+local AI box. The desktop **Workspaces** menu switches the same window between
+products. Android starts on the bundled workspace launcher and uses system
+Back to retrace web navigation. The existing **Kairmel** desktop menu still
+opens the creator and merchant destinations.
 
 ## Run it in dev
 
@@ -26,18 +27,22 @@ pnpm tauri build --bundles nsis          # targets https://kairmel.com
 KAIRMEL_URL=https://staging.example pnpm tauri build --bundles nsis   # another origin
 ```
 
-`KAIRMEL_URL`, `KAIRMEL_MARCHE_URL` and the workspace paths below are read with Rust's
+The build-time settings below are read with Rust's
 `option_env!` — i.e. at **compile time**. They must be set in the
 environment *before* `cargo`/`tauri build` runs; changing them means
 rebuilding. The installer lands in
 `src-tauri/target/release/bundle/nsis/Kairmel_<version>_x64-setup.exe`.
 
-## Configuration (all build-time env vars)
+## Configuration
 
-| Variable | Default | Meaning |
+| Build-time variable | Default | Meaning |
 | --- | --- | --- |
 | `KAIRMEL_URL` | `https://kairmel.com` | The Kairmel origin. Must be `https://`, or `http://` on loopback only. |
 | `KAIRMEL_MARCHE_URL` | `https://marche.kairmel.com` | The Marché origin allowed in-app. Uses the same URL validation as `KAIRMEL_URL`. |
+| `COMMA_URL` | Unset | Comma URL. Comma is omitted when unset. |
+| `GLOOP_URL` | `https://growthlooplab.com` | Gloop, Boo and receptionist entry point. |
+| `BOX_URL` | `http://127.0.0.1:8000` | Box workspace URL and API origin. |
+| `BOX_SIDECAR` | Unset | Absolute path to an installed foreground `yaatal-box` executable on desktop. |
 | `KAIRMEL_PATH_CREER` | `/` | Path for the **Créer** menu entry (start a site by voice or chat). |
 | `KAIRMEL_PATH_APPS` | `/apps` | Path for the **Mes apps** menu entry. |
 | `KAIRMEL_PATH_DECOUVRIR` | `/discover` | Path for the **Découvrir** menu entry. |
@@ -48,9 +53,25 @@ rebuilding. The installer lands in
 | `KAIRMEL_PATH_COMPTE` | `/settings` | Path for **Compte**. |
 
 Each path resolves against `KAIRMEL_URL` and must preserve its scheme, host and
-port (`src-tauri/src/config.rs`). The window opens on **Créer**; the desktop menu
-opens all eight destinations in that same window. Android uses the hosted web
-navigation. These settings are read once at build time.
+port (`src-tauri/src/config.rs`). Desktop opens **Créer** when Kairmel is reachable
+and falls back to the workspace launcher when it is offline.
+
+**Local box** opens a bundled status page. It shows the results of the two API
+checks, the model catalog and route health reported for yaatal-brain (llama.cpp),
+mimo-9b (SGLang), ears and mouth. A model can be listed with unknown health.
+The **Open box** link opens the configured box web UI.
+
+| Runtime variable | Default | Meaning |
+| --- | --- | --- |
+| `BOX_API_KEY` | Unset | Optional bearer token read by Rust from the shell process environment. |
+
+When configured, the desktop sidecar starts at launch using
+`--host 127.0.0.1 --port <BOX_URL port>`. Use a foreground executable that
+accepts those flags and handles its own backend setup. The shell requires an
+`http://127.0.0.1:<port>` box origin for this mode, checks for an existing
+listener, watches startup and process exit, and stops its own child on normal
+app exit. The runtime key is passed by environment to the configured child.
+An existing box can be used with `BOX_SIDECAR` unset.
 
 See [native merchant navigation](NATIVE-MERCHANT-WORKSPACE.md) for path rules and
 the hosted deployment dependency. Merchant business logic remains in Kairmel and Engine.
@@ -88,17 +109,17 @@ large debug symbols, so don't hand those to testers.
 `src-tauri/tauri.android.conf.json` is merged into the base config by Tauri 2.
 It sets the Android package name to `com.kairmel.app` and disables desktop
 bundle targets; the desktop identifier remains `com.kairmel.desktop`.
-Android has no native menu, single-instance plugin or window-state plugin;
-navigation uses kairmel.com's own UI. GitHub sign-in stays inside the app.
+Android uses the bundled workspace launcher and skips the desktop sidecar,
+native menu, single-instance plugin and window-state plugin. GitHub sign-in stays inside the app.
 Google sign-in opens the system browser because Google blocks OAuth in
 embedded WebViews (`403 disallowed_useragent`). The session returns through
 the native handoff described in [Google sign-in](#google-sign-in).
 
-Both URL settings, `KAIRMEL_URL` and the new `KAIRMEL_MARCHE_URL`, are read
-with `option_env!` at compile time on Android too. Set them before building
-to override the defaults, and rebuild after changing them. On a physical
-device, loopback refers to that device rather than your development PC;
-use a reachable HTTPS origin when testing remotely.
+The workspace origins are compiled into the Android app as well. On a physical
+device, loopback refers to the device. Android release WebViews restrict
+cleartext web navigation, so use HTTPS for a reachable box web UI. The bundled
+status page uses Rust for its API requests. Authenticated status requires the
+runtime key to be provisioned in the Android process environment.
 
 ## Google sign-in
 
@@ -136,33 +157,24 @@ signed in.
 
 ## Security model
 
-1. **One window, no local UI.** The window loads `KAIRMEL_URL` directly (or
-   the bundled offline page if Kairmel is unreachable at startup) — nothing
-   Tauri-specific is injected into that page.
-2. **Zero IPC for that window.** `capabilities/main.json` grants the `main`
-   window an empty permission set: no `invoke`, no `fs`, no `shell`, no
-   `dialog`. The Kairmel web app runs exactly as it would in a plain browser
-   tab, and so does the local offline page that shares the same window.
-3. **Navigation allowlist.** `src-tauri/src/kairmel.rs` decides, for every
-   navigation, whether the target is the same origin as `KAIRMEL_URL` or
-   `KAIRMEL_MARCHE_URL`, an HTTPS GitHub sign-in endpoint (`github.com/login`,
-   `/login/oauth` and its descendants, `/sessions` and its descendants), or
-   the app's own bundled asset. These stay in the window. Other GitHub pages
-   and Google sign-in stay external. External `https`, `http`, `mailto`,
-   `tel`, `whatsapp` and `sms` URLs (including `https://wa.me/...`) go to the
-   OS browser/handler via `tauri-plugin-opener` on desktop and Android.
-   All other schemes, including `javascript`, `file`, `data` and `intent`,
-   are blocked. The Rust navigation handler uses `OpenerExt`, so it needs
-   no webview opener capability (`src-tauri/src/lib.rs`).
-4. **URL validation.** `KAIRMEL_URL` and `KAIRMEL_MARCHE_URL`
-   are validated: `https` anywhere, `http` only on loopback (dev), never
-   with embedded credentials (`validate_kairmel_url` in `kairmel.rs`). An
-   invalid URL setting refuses to start loudly rather than silently falling
-   back to something nobody chose.
-5. **Reachability, not trust.** The one native→network thing the shell does
-   on its own is a short TCP reachability probe to decide the *initial*
-   page (Kairmel vs. the local offline page); it never reads or forwards
-   any of the app's traffic.
+1. **Hosted workspaces.** The main webview hosts the selected product and
+   retains the empty `main` permission set for hosted pages. The switcher is
+   native chrome on desktop and a bundled page on Android.
+2. **Bundled-page access.** The local-only capability grants two app commands.
+   Rust checks the bundled page URL before returning configured workspace links
+   or sanitized status. Neither command accepts a network destination.
+3. **Navigation allowlist.** Kairmel, Marché, configured Comma, Gloop and box
+   destinations match by scheme, host and port. Bundled assets and the existing
+   HTTPS GitHub sign-in endpoints also stay in the window. Other `https`,
+   `http`, `mailto`, `tel`, `whatsapp` and `sms` URLs go to the OS handler.
+   Other schemes are blocked. Google OAuth uses the system browser.
+4. **URL validation.** All configured origins use the same validator. HTTPS is
+   accepted, HTTP requires loopback, and credentials in URLs are rejected.
+   Invalid settings stop startup.
+5. **Box credentials.** Rust sends the runtime bearer token only to
+   `BOX_URL` at `/v1/box` and `/v1/models`, with redirects and proxies
+   disabled. The webview receives status and known route indicators.
+   The optional sidecar binds IPv4 loopback and runs as a desktop child process.
 
 ## What's intentionally not here
 
@@ -171,8 +183,6 @@ signed in.
 - **No code signing** — TODO; the NSIS installer is unsigned, so Windows
   SmartScreen will warn on first run. Needed before distributing outside the
   team.
-- **No sidecar, no local server** — Kairmel is a hosted web app; this shell
-  never runs anything besides the webview.
 - **Icon** — `src-tauri/icons/` is generated (via `tauri icon`) from
   `src-tauri/icons/source/kairmel.svg`, the Kairmel mark (same file as kairmel.com's
   `favicon.svg`). After changing the mark, re-run
@@ -191,14 +201,14 @@ for build evidence and remaining device checks.
   allowlist (`should_open_externally`).
   Run with `cargo test` from `src-tauri/`.
 - `test/offline.test.mjs` — Vitest tests for the local offline page's pure
-  JS (the reachability probe and the retry button wiring). Run with
-  `pnpm test`.
+  JS (the reachability probe and retry wiring). `test/workspaces.test.mjs`
+  covers launcher destinations and status labels. Run with `pnpm test`.
 
 ## Layout
 
 ```
 apps/kairmel-shell/
-  src/                    offline page source (template + pure JS logic)
+  src/                    workspace launcher and box status assets
   scripts/build-static.mjs   generates dist/ (the offline page) from src/
   test/                   Vitest tests for src/offline.mjs
   src-tauri/

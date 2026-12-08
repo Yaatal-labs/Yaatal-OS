@@ -26,14 +26,12 @@ async function main() {
   const origin = new URL(url).origin;
 
   const template = await readFile(path.join(srcDir, "offline.template.html"), "utf8");
-  const page = template
-    .replaceAll("__KAIRMEL_URL__", url)
-    .replaceAll("__KAIRMEL_ORIGIN__", origin);
+  const page = template.replaceAll("__KAIRMEL_ORIGIN__", origin);
 
   await writeFile(path.join(distDir, "offline.html"), page, "utf8");
-  await copyFile(path.join(srcDir, "offline.mjs"), path.join(distDir, "offline.mjs"));
-
-  console.log(`[kairmel-shell] built dist/offline.html for ${url}`);
+  for (const file of ["offline.mjs", "launcher.mjs", "box.html", "box.mjs", "workspace.css"]) {
+    await copyFile(path.join(srcDir, file), path.join(distDir, file));
+  }
 }
 
 main().catch((error) => {

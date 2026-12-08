@@ -1,15 +1,21 @@
+mod box_status;
 mod config;
 mod kairmel;
 #[cfg(desktop)]
 mod menu;
 mod native_auth;
+#[cfg(desktop)]
 mod reachability;
+#[cfg(desktop)]
+mod sidecar;
 
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+#[cfg(desktop)]
+use std::time::Duration;
+use std::time::Instant;
 
-use tauri::Manager;
-use tauri::{AppHandle, WebviewUrl, WebviewWindowBuilder};
+use serde_json::{json, Value};
+use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_deep_link::DeepLinkExt;
 use tauri_plugin_opener::OpenerExt;
 
@@ -19,6 +25,7 @@ use url::Url;
 
 const MAIN_WINDOW: &str = "main";
 const OFFLINE_PAGE: &str = "offline.html";
+#[cfg(desktop)]
 const REACHABILITY_TIMEOUT: Duration = Duration::from_secs(3);
 
 /// Start a native Google sign-in: remember a fresh verifier and open the
@@ -70,13 +77,60 @@ fn handle_deep_link(app: &AppHandle, origin: &Url, pending: &PendingLogin, link:
     }
 }
 
+const BOX_PAGE: &str = "box.html";
+
+#[cfg(desktop)]
+fn bundled_page(page: &str) -> Url {
+    let base = if cfg!(windows) {
+        "http://tauri.localhost/"
+    } else {
+        "tauri://localhost/"
+    };
+    Url::parse(base).unwrap().join(page).unwrap()
+}
+
+fn require_bundled_page(window: &WebviewWindow, page: &str) -> Result<(), &'static str> {
+    let url = window.url().map_err(|_| "Page unavailable")?;
+    if kairmel::is_bundled_page(&url, page) {
+        Ok(())
+    } else {
+        Err("Page unavailable")
+    }
+}
+
+#[tauri::command]
+fn workspace_links(
+    window: WebviewWindow,
+    urls: State<'_, kairmel::KairmelUrls>,
+    founder: State<'_, config::FounderUrls>,
+) -> Result<Value, &'static str> {
+    if require_bundled_page(&window, BOX_PAGE).is_ok() {
+        return Ok(json!({ "box": founder.local_box.as_str() }));
+    }
+    require_bundled_page(&window, OFFLINE_PAGE)?;
+    Ok(json!({
+        "kairmel": urls.creer.as_str(),
+        "comma": founder.comma.as_ref().map(Url::as_str),
+        "gloop": founder.gloop.as_str(),
+        "box": BOX_PAGE,
+    }))
+}
+
+#[tauri::command]
+async fn box_status(
+    window: WebviewWindow,
+    founder: State<'_, config::FounderUrls>,
+) -> Result<Value, &'static str> {
+    require_bundled_page(&window, BOX_PAGE)?;
+    box_status::read(&founder.local_box).await
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let urls = config::load();
-    let allowed_origins = vec![urls.origin.clone(), urls.marche.clone()];
-    let initial_target = urls.creer.clone();
-    #[cfg(desktop)]
-    let menu_urls = urls.clone();
+    let founder = config::FounderUrls::load();
+    let mut allowed_origins = vec![urls.origin.clone(), urls.marche.clone()];
+    allowed_origins.extend(founder.origins().cloned());
 
     let builder = tauri::Builder::default();
     #[cfg(desktop)]
@@ -89,16 +143,24 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_window_state::Builder::default().build());
 
-    builder
+    let app = builder
+        .manage(founder.clone())
+        .manage(urls.clone())
+        .invoke_handler(tauri::generate_handler![workspace_links, box_status])
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_opener::init())
         .setup(move |app| {
-            let reachable = reachability::is_reachable(&urls.origin, REACHABILITY_TIMEOUT);
-            let start_url = if reachable {
-                WebviewUrl::External(initial_target.clone())
+            #[cfg(desktop)]
+            let start_url = if reachability::is_reachable(&urls.origin, REACHABILITY_TIMEOUT) {
+                WebviewUrl::External(urls.creer.clone())
             } else {
                 WebviewUrl::App(OFFLINE_PAGE.into())
             };
+
+            #[cfg(mobile)]
+            let start_url = WebviewUrl::App(OFFLINE_PAGE.into());
+            #[cfg(desktop)]
+            app.manage(std::sync::Mutex::new(sidecar::Sidecar::start(&founder.local_box)));
 
             let nav_origins = allowed_origins.clone();
             let app_handle = app.handle().clone();
@@ -138,9 +200,16 @@ pub fn run() {
                 .build()?;
 
             #[cfg(desktop)]
-            menu::install(app, MAIN_WINDOW, menu_urls)?;
+            menu::install(app, MAIN_WINDOW, urls, founder)?;
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("error while running the Kairmel shell");
+        .build(tauri::generate_context!())
+        .expect("error while building the Kairmel shell");
+    app.run(|_app, _event| {
+        #[cfg(desktop)]
+        if matches!(_event, tauri::RunEvent::Exit) {
+            let sidecar = _app.state::<std::sync::Mutex<Option<sidecar::Sidecar>>>();
+            let _ = sidecar.lock().unwrap().take();
+        }
+    });
 }

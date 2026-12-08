@@ -1,7 +1,3 @@
-// Pure logic for the local "Kairmel est injoignable" page. No Tauri API is
-// used anywhere here - the offline page is plain, ordinary web content, on
-// purpose (see the "main" capability, which grants it nothing either).
-
 /**
  * Best-effort reachability probe for `url`, using a plain `fetch`. A
  * cross-origin `no-cors` request either resolves (server responded with

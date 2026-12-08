@@ -3,6 +3,10 @@ fn main() {
     // so cargo must know to recompile when any of them changes.
     for var in [
         "KAIRMEL_URL",
+        "COMMA_URL",
+        "GLOOP_URL",
+        "BOX_URL",
+        "BOX_SIDECAR",
         "KAIRMEL_MARCHE_URL",
         "KAIRMEL_PATH_CREER",
         "KAIRMEL_PATH_APPS",
@@ -15,5 +19,10 @@ fn main() {
     ] {
         println!("cargo:rerun-if-env-changed={var}");
     }
-    tauri_build::build();
+    tauri_build::try_build(
+        tauri_build::Attributes::new().app_manifest(
+            tauri_build::AppManifest::new().commands(&["workspace_links", "box_status"]),
+        ),
+    )
+    .expect("failed to build Kairmel shell");
 }
