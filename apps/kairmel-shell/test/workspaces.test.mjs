@@ -16,7 +16,7 @@ describe("workspace launcher", () => {
   it("uses configured links and opens the bundled Local box and Toolkits pages", () => {
     expect(workspaceEntries(links)).toEqual([
       ["Kairmel", links.kairmel],
-      ["Comma", links.comma],
+      ["Boo Teams", links.comma],
       ["Bocalines (agent builder)", links.bocalines],
       ["Gloop / Boo", links.gloop],
       ["Local box", links.box],
@@ -24,14 +24,14 @@ describe("workspace launcher", () => {
     ]);
   });
 
-  it("omits Comma when it is unset", () => {
+  it("omits Boo Teams when it is unset", () => {
     expect(workspaceEntries({ ...links, comma: null }).map(([label]) => label))
       .toEqual(["Kairmel", "Bocalines (agent builder)", "Gloop / Boo", "Local box", "Toolkits"]);
   });
 
   it("omits Bocalines when it is unset", () => {
     expect(workspaceEntries({ ...links, bocalines: null }).map(([label]) => label))
-      .toEqual(["Kairmel", "Comma", "Gloop / Boo", "Local box", "Toolkits"]);
+      .toEqual(["Kairmel", "Boo Teams", "Gloop / Boo", "Local box", "Toolkits"]);
   });
 
   it("omits both optional workspaces when both are unset", () => {
@@ -113,6 +113,6 @@ describe("brand", () => {
     const brand = JSON.parse(await readFile(new URL("../node_modules/@yaatal-labs/client/brand/brand.json", import.meta.url), "utf8"));
     const rust = await readFile(new URL("../src-tauri/src/kairmel.rs", import.meta.url), "utf8");
     expect(rust).toContain(`DEFAULT_KAIRMEL_URL: &str = "https://${brand.domains.site}"`);
-    expect(rust).toContain(`DEFAULT_COMMA_URL: &str = "https://${brand.domains.comma}"`);
+    expect(rust).toContain(`DEFAULT_COMMA_URL: &str = "https://${brand.domains.teams}"`);
   });
 });

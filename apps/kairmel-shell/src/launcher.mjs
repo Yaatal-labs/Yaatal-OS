@@ -3,7 +3,7 @@ import { wireRetryButton } from "./offline.mjs";
 export function workspaceEntries(links) {
   return [
     ["Kairmel", links.kairmel],
-    ["Comma", links.comma],
+    ["Boo Teams", links.comma],
     ["Bocalines (agent builder)", links.bocalines],
     ["Gloop / Boo", links.gloop],
     ["Local box", links.box],

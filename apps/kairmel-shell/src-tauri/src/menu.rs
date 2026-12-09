@@ -21,7 +21,7 @@ const ID_COMPTE: &str = "kairmel-compte";
 
 const FOUNDER_ITEMS: [(&str, &str); 6] = [
     ("workspace-kairmel", "Kairmel"),
-    ("workspace-comma", "Comma"),
+    ("workspace-comma", "Boo Teams"),
     ("workspace-bocalines", "Bocalines (agent builder)"),
     ("workspace-gloop", "Gloop / Boo"),
     ("workspace-box", "Local box"),

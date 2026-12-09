@@ -9,8 +9,8 @@ use url::Url;
 /// `KAIRMEL_URL` environment variable (see README).
 pub const DEFAULT_KAIRMEL_URL: &str = "https://kairmel.com";
 pub const DEFAULT_KAIRMEL_MARCHE_URL: &str = "https://marche.kairmel.com";
-/// Mirrors `domains.comma` in @yaatal-labs/client/brand.json (test/workspaces.test.mjs checks they match).
-pub const DEFAULT_COMMA_URL: &str = "https://comma.kairmel.com";
+/// Boo Teams (Comma engine). Mirrors `domains.teams` in @yaatal-labs/client/brand.json (test/workspaces.test.mjs checks they match).
+pub const DEFAULT_COMMA_URL: &str = "https://boo.kairmel.com";
 
 /// Default workspace paths, relative to the configured Kairmel origin.
 pub const DEFAULT_PATH_CREER: &str = "/";
