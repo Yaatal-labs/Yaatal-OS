@@ -78,6 +78,7 @@ fn handle_deep_link(app: &AppHandle, origin: &Url, pending: &PendingLogin, link:
 }
 
 const BOX_PAGE: &str = "box.html";
+const TOOLKITS_PAGE: &str = "toolkits.html";
 
 #[cfg(desktop)]
 fn bundled_page(page: &str) -> Url {
@@ -107,6 +108,12 @@ fn workspace_links(
     if require_bundled_page(&window, BOX_PAGE).is_ok() {
         return Ok(json!({ "box": founder.local_box.as_str() }));
     }
+    if require_bundled_page(&window, TOOLKITS_PAGE).is_ok() {
+        return Ok(json!({
+            "gloop": founder.gloop.as_str(),
+            "engine": founder.engine.as_ref().map(Url::as_str),
+        }));
+    }
     require_bundled_page(&window, OFFLINE_PAGE)?;
     Ok(json!({
         "kairmel": urls.creer.as_str(),
@@ -114,6 +121,7 @@ fn workspace_links(
         "bocalines": founder.bocalines.as_ref().map(Url::as_str),
         "gloop": founder.gloop.as_str(),
         "box": BOX_PAGE,
+        "toolkits": TOOLKITS_PAGE,
     }))
 }
 

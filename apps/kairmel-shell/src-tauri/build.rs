@@ -6,6 +6,7 @@ fn main() {
         "COMMA_URL",
         "BOCALINES_URL",
         "GLOOP_URL",
+        "ENGINE_URL",
         "BOX_URL",
         "BOX_SIDECAR",
         "KAIRMEL_MARCHE_URL",

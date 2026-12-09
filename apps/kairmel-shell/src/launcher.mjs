@@ -7,6 +7,7 @@ export function workspaceEntries(links) {
     ["Bocalines (agent builder)", links.bocalines],
     ["Gloop / Boo", links.gloop],
     ["Local box", links.box],
+    ["Toolkits", links.toolkits],
   ].filter(([, href]) => href);
 }
 

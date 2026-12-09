@@ -17,6 +17,7 @@ pub struct FounderUrls {
     pub comma: Option<Url>,
     pub bocalines: Option<Url>,
     pub gloop: Url,
+    pub engine: Option<Url>,
     pub local_box: Url,
 }
 
@@ -25,6 +26,7 @@ impl FounderUrls {
         Self {
             comma: option_env!("COMMA_URL").map(|raw| configured_url("COMMA_URL", raw)),
             bocalines: option_env!("BOCALINES_URL").map(|raw| configured_url("BOCALINES_URL", raw)),
+            engine: option_env!("ENGINE_URL").map(|raw| configured_url("ENGINE_URL", raw)),
             gloop: configured_url(
                 "GLOOP_URL",
                 option_env!("GLOOP_URL").unwrap_or("https://growthlooplab.com"),
@@ -40,6 +42,7 @@ impl FounderUrls {
         self.comma
             .iter()
             .chain(self.bocalines.iter())
+            .chain(self.engine.iter())
             .chain([&self.gloop, &self.local_box])
     }
 }
@@ -110,6 +113,7 @@ mod tests {
         let mut urls = FounderUrls {
             comma: None,
             bocalines: None,
+            engine: None,
             gloop: configured_url("GLOOP_URL", "https://growthlooplab.com"),
             local_box: configured_url("BOX_URL", "http://127.0.0.1:8000"),
         };
@@ -119,11 +123,15 @@ mod tests {
         let bocalines = configured_url("BOCALINES_URL", "https://bocalines.example/agents");
         assert!(!is_internal_navigation(&bocalines, &urls.origins().cloned().collect::<Vec<_>>()));
         urls.bocalines = Some(bocalines);
+        let engine = configured_url("ENGINE_URL", "https://engine.example:8443");
+        assert!(!is_internal_navigation(&engine, &urls.origins().cloned().collect::<Vec<_>>()));
+        urls.engine = Some(engine);
         let origins: Vec<_> = urls.origins().cloned().collect();
         for raw in [
             "https://comma.example/settings",
             "https://bocalines.example/settings",
             "https://growthlooplab.com/boo",
+            "https://engine.example:8443/search",
             "http://127.0.0.1:8000/v1/models",
         ] {
             assert!(is_internal_navigation(&Url::parse(raw).unwrap(), &origins));
@@ -131,6 +139,8 @@ mod tests {
         for raw in [
             "https://comma.example:8443",
             "https://bocalines.example:8443",
+            "https://engine.example",
+            "https://engine.example.evil:8443",
             "https://growthlooplab.com.example",
             "http://127.0.0.1:8001",
         ] {
@@ -148,6 +158,12 @@ mod tests {
     #[should_panic(expected = "BOCALINES_URL: http is only allowed on loopback")]
     fn bocalines_config_rejects_plaintext_remote_origins() {
         configured_url("BOCALINES_URL", "http://bocalines.example");
+    }
+
+    #[test]
+    #[should_panic(expected = "ENGINE_URL: http is only allowed on loopback")]
+    fn engine_config_rejects_plaintext_remote_origins() {
+        configured_url("ENGINE_URL", "http://engine.example");
     }
 
     #[test]

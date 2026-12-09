@@ -42,6 +42,7 @@ rebuilding. The installer lands in
 | `COMMA_URL` | Unset | Comma URL. Comma is omitted when unset. |
 | `BOCALINES_URL` | Unset | Bocalines call and agent builder URL. Bocalines is omitted when unset. |
 | `GLOOP_URL` | `https://growthlooplab.com` | Gloop, Boo and receptionist entry point. |
+| `ENGINE_URL` | Unset | YAATAL Engine base URL. Uses the same validation as `KAIRMEL_URL`. |
 | `BOX_URL` | `http://127.0.0.1:8000` | Box workspace URL and API origin. |
 | `BOX_SIDECAR` | Unset | Absolute path to an installed foreground `yaatal-box` executable on desktop. |
 | `KAIRMEL_PATH_CREER` | `/` | Path for the **Créer** menu entry (start a site by voice or chat). |
@@ -56,6 +57,23 @@ rebuilding. The installer lands in
 Each path resolves against `KAIRMEL_URL` and must preserve its scheme, host and
 port (`src-tauri/src/config.rs`). Desktop opens **Créer** when Kairmel is reachable
 and falls back to the workspace launcher when it is offline.
+
+**Toolkits** opens from the desktop **Workspaces** menu and from the Android
+launcher. Gloop links to `/app` and `/api` on the configured Gloop origin and
+lists the Gloop Kit v0.1 skills and `gloop-voice` MCP server.
+
+The Engine card targets `@yaatal-labs/client` 0.3.0-beta.1 (v0.3 beta), which
+supports one configured Engine instance. Set `ENGINE_URL` before running the
+Tauri build so both Rust and the bundled page use the same URL. The card displays
+the installed SDK version and checks reachability with a read-only product
+search without a token. Engine must allow anonymous product search and CORS
+from the bundled webview origin for this check to succeed. When the URL is
+unset, the card displays **Engine not configured**.
+
+The SDK Git dependency uses **`main` as a temporary pin placeholder**. Resolve
+it to a verified beta tag or commit and refresh `pnpm-lock.yaml` with
+`pnpm install` when GitHub is reachable. Frozen installs require that lockfile
+update.
 
 **Local box** opens a bundled status page. It shows the results of the two API
 checks, the model catalog and route health reported for yaatal-brain (llama.cpp),
@@ -165,8 +183,9 @@ signed in.
    Rust checks the bundled page URL before returning configured workspace links
    or sanitized status. Neither command accepts a network destination.
 3. **Navigation allowlist.** Kairmel, Marché, Gloop and box destinations match
-   by scheme, host and port. Comma and Bocalines are added only when configured
-   and use the same origin matching. Bundled assets and the existing
+   by scheme, host and port. Comma, Bocalines and Engine are added only when
+   configured and use the same origin matching. The Toolkits page also limits
+   Engine requests to its configured origin in the page CSP. Bundled assets and the existing
    HTTPS GitHub sign-in endpoints also stay in the window. Other `https`,
    `http`, `mailto`, `tel`, `whatsapp` and `sms` URLs go to the OS handler.
    Other schemes are blocked. Google OAuth uses the system browser.
@@ -204,13 +223,13 @@ for build evidence and remaining device checks.
   Run with `cargo test` from `src-tauri/`.
 - `test/offline.test.mjs` — Vitest tests for the local offline page's pure
   JS (the reachability probe and retry wiring). `test/workspaces.test.mjs`
-  covers launcher destinations and status labels. Run with `pnpm test`.
+  covers launcher destinations, box status labels and Toolkits rendering. Run with `pnpm test`.
 
 ## Layout
 
 ```
 apps/kairmel-shell/
-  src/                    workspace launcher and box status assets
+  src/                    workspace launcher, box status and Toolkits assets
   scripts/build-static.mjs   generates dist/ (the offline page) from src/
   test/                   Vitest tests for src/offline.mjs
   src-tauri/

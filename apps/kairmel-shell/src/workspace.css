@@ -22,3 +22,8 @@ button {
   padding: 0.6rem 1.2rem;
   font: inherit;
 }
+.toolkits article {
+  border: 1px solid #383d49;
+  border-radius: 0.5rem;
+  padding: 0 1rem;
+}

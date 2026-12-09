@@ -19,12 +19,13 @@ const ID_ARGENT: &str = "kairmel-argent";
 const ID_DIRECT: &str = "kairmel-direct";
 const ID_COMPTE: &str = "kairmel-compte";
 
-const FOUNDER_ITEMS: [(&str, &str); 5] = [
+const FOUNDER_ITEMS: [(&str, &str); 6] = [
     ("workspace-kairmel", "Kairmel"),
     ("workspace-comma", "Comma"),
     ("workspace-bocalines", "Bocalines (agent builder)"),
     ("workspace-gloop", "Gloop / Boo"),
     ("workspace-box", "Local box"),
+    ("workspace-toolkits", "Toolkits"),
 ];
 
 fn founder_target(urls: &KairmelUrls, founder: &FounderUrls, id: &str) -> Option<Url> {
@@ -34,6 +35,7 @@ fn founder_target(urls: &KairmelUrls, founder: &FounderUrls, id: &str) -> Option
         "workspace-bocalines" => founder.bocalines.clone(),
         "workspace-gloop" => Some(founder.gloop.clone()),
         "workspace-box" => Some(crate::bundled_page(crate::BOX_PAGE)),
+        "workspace-toolkits" => Some(crate::bundled_page(crate::TOOLKITS_PAGE)),
         _ => None,
     }
 }
@@ -128,6 +130,7 @@ mod tests {
         let mut founder = FounderUrls {
             comma: None,
             bocalines: None,
+            engine: None,
             gloop: Url::parse("https://growthlooplab.com/boo").unwrap(),
             local_box: Url::parse("http://127.0.0.1:8000").unwrap(),
         };
@@ -143,6 +146,10 @@ mod tests {
         assert_eq!(founder_target(&urls, &founder, "workspace-kairmel"), Some(urls.creer.clone()));
         assert_eq!(founder_target(&urls, &founder, "workspace-gloop"), Some(founder.gloop.clone()));
         assert_eq!(founder_target(&urls, &founder, "workspace-box").unwrap().path(), "/box.html");
+        assert_eq!(
+            founder_target(&urls, &founder, "workspace-toolkits").unwrap().path(),
+            "/toolkits.html",
+        );
     }
 
     #[test]
