@@ -106,3 +106,13 @@ describe("Toolkits page", () => {
     expect(page.querySelector("#engine-status").textContent).toBe(status);
   });
 });
+
+describe("brand", () => {
+  it("keeps the shell's built-in domains equal to the one brand source", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const brand = JSON.parse(await readFile(new URL("../node_modules/@yaatal-labs/client/brand/brand.json", import.meta.url), "utf8"));
+    const rust = await readFile(new URL("../src-tauri/src/kairmel.rs", import.meta.url), "utf8");
+    expect(rust).toContain(`DEFAULT_KAIRMEL_URL: &str = "https://${brand.domains.site}"`);
+    expect(rust).toContain(`DEFAULT_COMMA_URL: &str = "https://${brand.domains.comma}"`);
+  });
+});

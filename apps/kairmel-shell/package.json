@@ -11,7 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@yaatal-labs/client": "git+https://github.com/Yaatal-labs/Yaatal-SDK.git#b907d5c6c040e92842981529c8340746d73b8a74"
+    "@yaatal-labs/client": "git+https://github.com/Yaatal-labs/Yaatal-SDK.git#b4e41cbd8b378e45dc281e84e8a767f86c98369a"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

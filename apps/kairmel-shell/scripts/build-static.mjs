@@ -73,6 +73,8 @@ async function main() {
   ]) {
     await copyFile(path.join(srcDir, file), path.join(distDir, file));
   }
+  // One brand source for Kairmel, this shell and Gloop: @yaatal-labs/client/brand.css.
+  await copyFile(path.join(root, "node_modules", "@yaatal-labs", "client", "brand", "brand.css"), path.join(distDir, "brand.css"));
 }
 
 main().catch((error) => {

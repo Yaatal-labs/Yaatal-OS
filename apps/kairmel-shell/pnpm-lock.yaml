@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@yaatal-labs/client':
-        specifier: git+https://github.com/Yaatal-labs/Yaatal-SDK.git#b907d5c6c040e92842981529c8340746d73b8a74
-        version: https://codeload.github.com/Yaatal-labs/Yaatal-SDK/tar.gz/b907d5c6c040e92842981529c8340746d73b8a74
+        specifier: git+https://github.com/Yaatal-labs/Yaatal-SDK.git#b4e41cbd8b378e45dc281e84e8a767f86c98369a
+        version: https://codeload.github.com/Yaatal-labs/Yaatal-SDK/tar.gz/b4e41cbd8b378e45dc281e84e8a767f86c98369a
     devDependencies:
       '@tauri-apps/cli':
         specifier: ^2.9.2
@@ -426,8 +426,8 @@ packages:
   '@vitest/utils@3.2.7':
     resolution: {integrity: sha512-x6BDOd7dyo3PFLY3I9/HJ25X/6OurhGXk2/B9gOZNPF7XDVjeBK4k01lQE5uvDpbuheErh91qYuE1E2OEjK3Rw==}
 
-  '@yaatal-labs/client@https://codeload.github.com/Yaatal-labs/Yaatal-SDK/tar.gz/b907d5c6c040e92842981529c8340746d73b8a74':
-    resolution: {tarball: https://codeload.github.com/Yaatal-labs/Yaatal-SDK/tar.gz/b907d5c6c040e92842981529c8340746d73b8a74}
+  '@yaatal-labs/client@https://codeload.github.com/Yaatal-labs/Yaatal-SDK/tar.gz/b4e41cbd8b378e45dc281e84e8a767f86c98369a':
+    resolution: {tarball: https://codeload.github.com/Yaatal-labs/Yaatal-SDK/tar.gz/b4e41cbd8b378e45dc281e84e8a767f86c98369a}
     version: 0.3.0-beta.1
     engines: {node: '>=18'}
     hasBin: true
@@ -1017,7 +1017,7 @@ snapshots:
       loupe: 3.2.1
       tinyrainbow: 2.0.0
 
-  '@yaatal-labs/client@https://codeload.github.com/Yaatal-labs/Yaatal-SDK/tar.gz/b907d5c6c040e92842981529c8340746d73b8a74':
+  '@yaatal-labs/client@https://codeload.github.com/Yaatal-labs/Yaatal-SDK/tar.gz/b4e41cbd8b378e45dc281e84e8a767f86c98369a':
     dependencies:
       '@pi-spi/qrcode': 1.0.0
 

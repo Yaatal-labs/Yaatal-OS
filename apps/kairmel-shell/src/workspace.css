@@ -1,29 +1,37 @@
 :root {
-  color-scheme: dark;
-  font-family: system-ui, sans-serif;
-  background: #0f1115;
-  color: #f4f4f5;
+  font-family: var(--brand-font-sans);
+  background: var(--brand-bg);
+  color: var(--brand-ink);
 }
 body {
   margin: 0;
   padding: 24px;
+  background: var(--brand-bg);
 }
 main {
   max-width: 36rem;
   margin: 10vh auto 0;
 }
+h1 {
+  color: var(--brand-primary);
+}
 li {
   margin-block: 0.7rem;
 }
 a {
-  color: #b4d4ff;
+  color: var(--brand-primary);
 }
 button {
   padding: 0.6rem 1.2rem;
   font: inherit;
+  color: var(--brand-on-primary);
+  background: var(--brand-primary);
+  border: 0;
+  border-radius: 0.5rem;
 }
 .toolkits article {
-  border: 1px solid #383d49;
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-line);
   border-radius: 0.5rem;
   padding: 0 1rem;
 }

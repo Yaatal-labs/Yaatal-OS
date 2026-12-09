@@ -7,7 +7,7 @@
 use url::Url;
 
 use crate::kairmel::{
-    join_path, validate_kairmel_url, KairmelUrls, DEFAULT_KAIRMEL_MARCHE_URL, DEFAULT_KAIRMEL_URL,
+    join_path, validate_kairmel_url, KairmelUrls, DEFAULT_COMMA_URL, DEFAULT_KAIRMEL_MARCHE_URL, DEFAULT_KAIRMEL_URL,
     DEFAULT_PATH_APPS, DEFAULT_PATH_ARGENT, DEFAULT_PATH_BOUTIQUE, DEFAULT_PATH_COMMANDES,
     DEFAULT_PATH_COMPTE, DEFAULT_PATH_CREER, DEFAULT_PATH_DECOUVRIR, DEFAULT_PATH_DIRECT,
 };
@@ -24,7 +24,10 @@ pub struct FounderUrls {
 impl FounderUrls {
     pub fn load() -> Self {
         Self {
-            comma: option_env!("COMMA_URL").map(|raw| configured_url("COMMA_URL", raw)),
+            comma: Some(configured_url(
+                "COMMA_URL",
+                option_env!("COMMA_URL").unwrap_or(DEFAULT_COMMA_URL),
+            )),
             bocalines: option_env!("BOCALINES_URL").map(|raw| configured_url("BOCALINES_URL", raw)),
             engine: option_env!("ENGINE_URL").map(|raw| configured_url("ENGINE_URL", raw)),
             gloop: configured_url(
