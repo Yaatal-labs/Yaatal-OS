@@ -19,9 +19,10 @@ const ID_ARGENT: &str = "kairmel-argent";
 const ID_DIRECT: &str = "kairmel-direct";
 const ID_COMPTE: &str = "kairmel-compte";
 
-const FOUNDER_ITEMS: [(&str, &str); 4] = [
+const FOUNDER_ITEMS: [(&str, &str); 5] = [
     ("workspace-kairmel", "Kairmel"),
     ("workspace-comma", "Comma"),
+    ("workspace-bocalines", "Bocalines (agent builder)"),
     ("workspace-gloop", "Gloop / Boo"),
     ("workspace-box", "Local box"),
 ];
@@ -30,6 +31,7 @@ fn founder_target(urls: &KairmelUrls, founder: &FounderUrls, id: &str) -> Option
     match id {
         "workspace-kairmel" => Some(urls.creer.clone()),
         "workspace-comma" => founder.comma.clone(),
+        "workspace-bocalines" => founder.bocalines.clone(),
         "workspace-gloop" => Some(founder.gloop.clone()),
         "workspace-box" => Some(crate::bundled_page(crate::BOX_PAGE)),
         _ => None,
@@ -121,16 +123,23 @@ mod tests {
     }
 
     #[test]
-    fn switcher_uses_configured_destinations_and_omits_unset_comma() {
+    fn switcher_uses_configured_destinations_and_omits_unset_workspaces() {
         let urls = configured_urls();
         let mut founder = FounderUrls {
             comma: None,
+            bocalines: None,
             gloop: Url::parse("https://growthlooplab.com/boo").unwrap(),
             local_box: Url::parse("http://127.0.0.1:8000").unwrap(),
         };
         assert_eq!(founder_target(&urls, &founder, "workspace-comma"), None);
         founder.comma = Some(Url::parse("https://comma.example/").unwrap());
         assert_eq!(founder_target(&urls, &founder, "workspace-comma"), founder.comma);
+        assert_eq!(founder_target(&urls, &founder, "workspace-bocalines"), None);
+        founder.bocalines = Some(Url::parse("https://bocalines.example/agents").unwrap());
+        assert_eq!(
+            founder_target(&urls, &founder, "workspace-bocalines"),
+            founder.bocalines,
+        );
         assert_eq!(founder_target(&urls, &founder, "workspace-kairmel"), Some(urls.creer.clone()));
         assert_eq!(founder_target(&urls, &founder, "workspace-gloop"), Some(founder.gloop.clone()));
         assert_eq!(founder_target(&urls, &founder, "workspace-box").unwrap().path(), "/box.html");

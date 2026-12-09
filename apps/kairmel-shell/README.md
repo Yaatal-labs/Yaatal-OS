@@ -1,6 +1,6 @@
 # Kairmel shell
 
-A thin Tauri 2 shell for Kairmel, Comma, Gloop/Boo and receptionist, and the
+A thin Tauri 2 shell for Kairmel, Comma, Bocalines, Gloop/Boo and receptionist, and the
 local AI box. The desktop **Workspaces** menu switches the same window between
 products. Android starts on the bundled workspace launcher and uses system
 Back to retrace web navigation. The existing **Kairmel** desktop menu still
@@ -40,6 +40,7 @@ rebuilding. The installer lands in
 | `KAIRMEL_URL` | `https://kairmel.com` | The Kairmel origin. Must be `https://`, or `http://` on loopback only. |
 | `KAIRMEL_MARCHE_URL` | `https://marche.kairmel.com` | The Marché origin allowed in-app. Uses the same URL validation as `KAIRMEL_URL`. |
 | `COMMA_URL` | Unset | Comma URL. Comma is omitted when unset. |
+| `BOCALINES_URL` | Unset | Bocalines call and agent builder URL. Bocalines is omitted when unset. |
 | `GLOOP_URL` | `https://growthlooplab.com` | Gloop, Boo and receptionist entry point. |
 | `BOX_URL` | `http://127.0.0.1:8000` | Box workspace URL and API origin. |
 | `BOX_SIDECAR` | Unset | Absolute path to an installed foreground `yaatal-box` executable on desktop. |
@@ -163,8 +164,9 @@ signed in.
 2. **Bundled-page access.** The local-only capability grants two app commands.
    Rust checks the bundled page URL before returning configured workspace links
    or sanitized status. Neither command accepts a network destination.
-3. **Navigation allowlist.** Kairmel, Marché, configured Comma, Gloop and box
-   destinations match by scheme, host and port. Bundled assets and the existing
+3. **Navigation allowlist.** Kairmel, Marché, Gloop and box destinations match
+   by scheme, host and port. Comma and Bocalines are added only when configured
+   and use the same origin matching. Bundled assets and the existing
    HTTPS GitHub sign-in endpoints also stay in the window. Other `https`,
    `http`, `mailto`, `tel`, `whatsapp` and `sms` URLs go to the OS handler.
    Other schemes are blocked. Google OAuth uses the system browser.

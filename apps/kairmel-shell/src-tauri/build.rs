@@ -4,6 +4,7 @@ fn main() {
     for var in [
         "KAIRMEL_URL",
         "COMMA_URL",
+        "BOCALINES_URL",
         "GLOOP_URL",
         "BOX_URL",
         "BOX_SIDECAR",

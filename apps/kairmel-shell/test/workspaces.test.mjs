@@ -6,6 +6,7 @@ describe("workspace launcher", () => {
   const links = {
     kairmel: "https://kairmel.example/create",
     comma: "https://comma.example/",
+    bocalines: "https://bocalines.example/agents",
     gloop: "https://growthlooplab.com/",
     box: "box.html",
   };
@@ -14,6 +15,7 @@ describe("workspace launcher", () => {
     expect(workspaceEntries(links)).toEqual([
       ["Kairmel", links.kairmel],
       ["Comma", links.comma],
+      ["Bocalines (agent builder)", links.bocalines],
       ["Gloop / Boo", links.gloop],
       ["Local box", links.box],
     ]);
@@ -21,6 +23,16 @@ describe("workspace launcher", () => {
 
   it("omits Comma when it is unset", () => {
     expect(workspaceEntries({ ...links, comma: null }).map(([label]) => label))
+      .toEqual(["Kairmel", "Bocalines (agent builder)", "Gloop / Boo", "Local box"]);
+  });
+
+  it("omits Bocalines when it is unset", () => {
+    expect(workspaceEntries({ ...links, bocalines: null }).map(([label]) => label))
+      .toEqual(["Kairmel", "Comma", "Gloop / Boo", "Local box"]);
+  });
+
+  it("omits both optional workspaces when both are unset", () => {
+    expect(workspaceEntries({ ...links, comma: null, bocalines: null }).map(([label]) => label))
       .toEqual(["Kairmel", "Gloop / Boo", "Local box"]);
   });
 });

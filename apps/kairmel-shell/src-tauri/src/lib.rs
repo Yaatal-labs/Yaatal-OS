@@ -111,6 +111,7 @@ fn workspace_links(
     Ok(json!({
         "kairmel": urls.creer.as_str(),
         "comma": founder.comma.as_ref().map(Url::as_str),
+        "bocalines": founder.bocalines.as_ref().map(Url::as_str),
         "gloop": founder.gloop.as_str(),
         "box": BOX_PAGE,
     }))

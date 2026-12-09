@@ -15,6 +15,7 @@ use crate::kairmel::{
 #[derive(Clone)]
 pub struct FounderUrls {
     pub comma: Option<Url>,
+    pub bocalines: Option<Url>,
     pub gloop: Url,
     pub local_box: Url,
 }
@@ -23,6 +24,7 @@ impl FounderUrls {
     pub fn load() -> Self {
         Self {
             comma: option_env!("COMMA_URL").map(|raw| configured_url("COMMA_URL", raw)),
+            bocalines: option_env!("BOCALINES_URL").map(|raw| configured_url("BOCALINES_URL", raw)),
             gloop: configured_url(
                 "GLOOP_URL",
                 option_env!("GLOOP_URL").unwrap_or("https://growthlooplab.com"),
@@ -35,7 +37,10 @@ impl FounderUrls {
     }
 
     pub fn origins(&self) -> impl Iterator<Item = &Url> {
-        self.comma.iter().chain([&self.gloop, &self.local_box])
+        self.comma
+            .iter()
+            .chain(self.bocalines.iter())
+            .chain([&self.gloop, &self.local_box])
     }
 }
 
@@ -104,15 +109,20 @@ mod tests {
     fn founder_allowlist_contains_only_configured_exact_origins() {
         let mut urls = FounderUrls {
             comma: None,
+            bocalines: None,
             gloop: configured_url("GLOOP_URL", "https://growthlooplab.com"),
             local_box: configured_url("BOX_URL", "http://127.0.0.1:8000"),
         };
         let comma = Url::parse("https://comma.example").unwrap();
         assert!(!is_internal_navigation(&comma, &urls.origins().cloned().collect::<Vec<_>>()));
         urls.comma = Some(comma);
+        let bocalines = configured_url("BOCALINES_URL", "https://bocalines.example/agents");
+        assert!(!is_internal_navigation(&bocalines, &urls.origins().cloned().collect::<Vec<_>>()));
+        urls.bocalines = Some(bocalines);
         let origins: Vec<_> = urls.origins().cloned().collect();
         for raw in [
             "https://comma.example/settings",
+            "https://bocalines.example/settings",
             "https://growthlooplab.com/boo",
             "http://127.0.0.1:8000/v1/models",
         ] {
@@ -120,6 +130,7 @@ mod tests {
         }
         for raw in [
             "https://comma.example:8443",
+            "https://bocalines.example:8443",
             "https://growthlooplab.com.example",
             "http://127.0.0.1:8001",
         ] {
@@ -131,5 +142,17 @@ mod tests {
     #[should_panic(expected = "COMMA_URL: http is only allowed on loopback")]
     fn founder_config_rejects_plaintext_remote_origins() {
         configured_url("COMMA_URL", "http://comma.example");
+    }
+
+    #[test]
+    #[should_panic(expected = "BOCALINES_URL: http is only allowed on loopback")]
+    fn bocalines_config_rejects_plaintext_remote_origins() {
+        configured_url("BOCALINES_URL", "http://bocalines.example");
+    }
+
+    #[test]
+    fn bocalines_config_accepts_loopback_http() {
+        let raw = "http://127.0.0.1:8080/agents";
+        assert_eq!(configured_url("BOCALINES_URL", raw).as_str(), raw);
     }
 }
