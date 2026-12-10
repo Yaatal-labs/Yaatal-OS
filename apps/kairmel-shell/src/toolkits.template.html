@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost__ENGINE_CONNECT_SOURCE__; base-uri 'none'; form-action 'none'" />
+    <title>Toolkits</title>
+    <link rel="stylesheet" href="./brand.css" />
+    <link rel="stylesheet" href="./workspace.css" />
+    <script type="module" src="./toolkits.mjs"></script>
+  </head>
+  <body>
+    <main class="toolkits">
+      <h1>Toolkits</h1>
+      <section aria-labelledby="gloop-title">
+        <h2 id="gloop-title">Gloop</h2>
+        <ul>
+          <li><a id="gloop-app">Gloop owner app</a></li>
+          <li><a id="gloop-api">Gloop API docs</a></li>
+        </ul>
+        <article>
+          <h3>Gloop Kit v0.1</h3>
+          <p>Claude Code plugin skills</p>
+          <ul>
+            <li><code>voice-receptionist</code></li>
+            <li><code>clips-loop</code></li>
+            <li><code>dograh-deploy</code></li>
+            <li><code>cloudflare-zero-click-deploy</code></li>
+            <li><code>ops-wiki</code></li>
+            <li><code>turnkey-launch</code></li>
+          </ul>
+          <p>MCP server <code>gloop-voice</code> handles booking requests, usage, and agents.</p>
+        </article>
+      </section>
+      <section aria-labelledby="yaatal-title">
+        <h2 id="yaatal-title">YAATAL</h2>
+        <article>
+          <h3>Engine</h3>
+          <p id="engine-status" role="status">Loading Engine status…</p>
+          <p><span id="sdk-version">SDK target 0.3.0-beta.1</span> · v0.3 beta · Single Engine instance</p>
+          <p><a href="https://github.com/Yaatal-labs/Yaatal-SDK#readme">YAATAL SDK docs</a></p>
+        </article>
+      </section>
+      <p><a href="./offline.html">Workspaces</a></p>
+    </main>
+  </body>
+</html>

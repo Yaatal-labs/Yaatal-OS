@@ -4,23 +4,67 @@
 //! start rather than silently fall back to something the operator did not
 //! choose.
 
+use url::Url;
+
 use crate::kairmel::{
-    join_path, validate_kairmel_url, KairmelUrls, DEFAULT_KAIRMEL_MARCHE_URL, DEFAULT_KAIRMEL_URL,
+    join_path, validate_kairmel_url, KairmelUrls, DEFAULT_COMMA_URL, DEFAULT_KAIRMEL_MARCHE_URL, DEFAULT_KAIRMEL_URL,
     DEFAULT_PATH_APPS, DEFAULT_PATH_ARGENT, DEFAULT_PATH_BOUTIQUE, DEFAULT_PATH_COMMANDES,
     DEFAULT_PATH_COMPTE, DEFAULT_PATH_CREER, DEFAULT_PATH_DECOUVRIR, DEFAULT_PATH_DIRECT,
 };
 
+#[derive(Clone)]
+pub struct FounderUrls {
+    pub comma: Option<Url>,
+    pub bocalines: Option<Url>,
+    pub gloop: Url,
+    pub engine: Option<Url>,
+    pub local_box: Url,
+}
+
+impl FounderUrls {
+    pub fn load() -> Self {
+        Self {
+            comma: Some(configured_url(
+                "COMMA_URL",
+                option_env!("COMMA_URL").unwrap_or(DEFAULT_COMMA_URL),
+            )),
+            bocalines: option_env!("BOCALINES_URL").map(|raw| configured_url("BOCALINES_URL", raw)),
+            engine: option_env!("ENGINE_URL").map(|raw| configured_url("ENGINE_URL", raw)),
+            gloop: configured_url(
+                "GLOOP_URL",
+                option_env!("GLOOP_URL").unwrap_or("https://growthlooplab.com"),
+            ),
+            local_box: configured_url(
+                "BOX_URL",
+                option_env!("BOX_URL").unwrap_or("http://127.0.0.1:8000"),
+            ),
+        }
+    }
+
+    pub fn origins(&self) -> impl Iterator<Item = &Url> {
+        self.comma
+            .iter()
+            .chain(self.bocalines.iter())
+            .chain(self.engine.iter())
+            .chain([&self.gloop, &self.local_box])
+    }
+}
+
+fn configured_url(name: &str, raw: &str) -> Url {
+    validate_kairmel_url(raw).unwrap_or_else(|err| panic!("{name}: {err}"))
+}
+
 /// Build the configured Kairmel URLs from compile-time environment
 /// variables, falling back to the documented defaults for anything unset.
 pub fn load() -> KairmelUrls {
-    let raw_url = option_env!("KAIRMEL_URL").unwrap_or(DEFAULT_KAIRMEL_URL);
-    let origin = validate_kairmel_url(raw_url).unwrap_or_else(|err| {
-        panic!("KAIRMEL_URL={raw_url:?} is not a valid Kairmel URL: {err}");
-    });
-    let raw_marche_url = option_env!("KAIRMEL_MARCHE_URL").unwrap_or(DEFAULT_KAIRMEL_MARCHE_URL);
-    let marche = validate_kairmel_url(raw_marche_url).unwrap_or_else(|err| {
-        panic!("KAIRMEL_MARCHE_URL={raw_marche_url:?} is not a valid Marché URL: {err}");
-    });
+    let origin = configured_url(
+        "KAIRMEL_URL",
+        option_env!("KAIRMEL_URL").unwrap_or(DEFAULT_KAIRMEL_URL),
+    );
+    let marche = configured_url(
+        "KAIRMEL_MARCHE_URL",
+        option_env!("KAIRMEL_MARCHE_URL").unwrap_or(DEFAULT_KAIRMEL_MARCHE_URL),
+    );
 
     let creer_path = option_env!("KAIRMEL_PATH_CREER").unwrap_or(DEFAULT_PATH_CREER);
     let apps_path = option_env!("KAIRMEL_PATH_APPS").unwrap_or(DEFAULT_PATH_APPS);
@@ -59,5 +103,75 @@ pub fn load() -> KairmelUrls {
         argent,
         direct,
         compte,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kairmel::is_internal_navigation;
+
+    #[test]
+    fn founder_allowlist_contains_only_configured_exact_origins() {
+        let mut urls = FounderUrls {
+            comma: None,
+            bocalines: None,
+            engine: None,
+            gloop: configured_url("GLOOP_URL", "https://growthlooplab.com"),
+            local_box: configured_url("BOX_URL", "http://127.0.0.1:8000"),
+        };
+        let comma = Url::parse("https://comma.example").unwrap();
+        assert!(!is_internal_navigation(&comma, &urls.origins().cloned().collect::<Vec<_>>()));
+        urls.comma = Some(comma);
+        let bocalines = configured_url("BOCALINES_URL", "https://bocalines.example/agents");
+        assert!(!is_internal_navigation(&bocalines, &urls.origins().cloned().collect::<Vec<_>>()));
+        urls.bocalines = Some(bocalines);
+        let engine = configured_url("ENGINE_URL", "https://engine.example:8443");
+        assert!(!is_internal_navigation(&engine, &urls.origins().cloned().collect::<Vec<_>>()));
+        urls.engine = Some(engine);
+        let origins: Vec<_> = urls.origins().cloned().collect();
+        for raw in [
+            "https://comma.example/settings",
+            "https://bocalines.example/settings",
+            "https://growthlooplab.com/boo",
+            "https://engine.example:8443/search",
+            "http://127.0.0.1:8000/v1/models",
+        ] {
+            assert!(is_internal_navigation(&Url::parse(raw).unwrap(), &origins));
+        }
+        for raw in [
+            "https://comma.example:8443",
+            "https://bocalines.example:8443",
+            "https://engine.example",
+            "https://engine.example.evil:8443",
+            "https://growthlooplab.com.example",
+            "http://127.0.0.1:8001",
+        ] {
+            assert!(!is_internal_navigation(&Url::parse(raw).unwrap(), &origins));
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "COMMA_URL: http is only allowed on loopback")]
+    fn founder_config_rejects_plaintext_remote_origins() {
+        configured_url("COMMA_URL", "http://comma.example");
+    }
+
+    #[test]
+    #[should_panic(expected = "BOCALINES_URL: http is only allowed on loopback")]
+    fn bocalines_config_rejects_plaintext_remote_origins() {
+        configured_url("BOCALINES_URL", "http://bocalines.example");
+    }
+
+    #[test]
+    #[should_panic(expected = "ENGINE_URL: http is only allowed on loopback")]
+    fn engine_config_rejects_plaintext_remote_origins() {
+        configured_url("ENGINE_URL", "http://engine.example");
+    }
+
+    #[test]
+    fn bocalines_config_accepts_loopback_http() {
+        let raw = "http://127.0.0.1:8080/agents";
+        assert_eq!(configured_url("BOCALINES_URL", raw).as_str(), raw);
     }
 }

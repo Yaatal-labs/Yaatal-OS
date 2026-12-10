@@ -1,0 +1,37 @@
+:root {
+  font-family: var(--sans);
+  background: var(--paper);
+  color: var(--text);
+}
+body {
+  margin: 0;
+  padding: 24px;
+  background: var(--paper);
+}
+main {
+  max-width: 36rem;
+  margin: 10vh auto 0;
+}
+h1 {
+  color: var(--accent);
+}
+li {
+  margin-block: 0.7rem;
+}
+a {
+  color: var(--accent);
+}
+button {
+  padding: 0.6rem 1.2rem;
+  font: inherit;
+  color: var(--white);
+  background: var(--accent);
+  border: 0;
+  border-radius: 0.5rem;
+}
+.toolkits article {
+  background: var(--paper-2);
+  border: 1px solid var(--hair);
+  border-radius: 0.5rem;
+  padding: 0 1rem;
+}
