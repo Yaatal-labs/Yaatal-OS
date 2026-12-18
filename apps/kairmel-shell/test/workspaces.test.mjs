@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { routeSummary } from "../src/box.mjs";
 import { renderToolkits } from "../src/toolkits.mjs";
-import { workspaceEntries } from "../src/launcher.mjs";
+import { lastUsed, liveLine, pickText, workspaceEntries } from "../src/launcher.mjs";
 
 describe("workspace launcher", () => {
   const links = {
@@ -37,6 +37,32 @@ describe("workspace launcher", () => {
   it("omits both optional workspaces when both are unset", () => {
     expect(workspaceEntries({ ...links, comma: null, bocalines: null }).map(([label]) => label))
       .toEqual(["Boo", "Build", "Box", "Toolkits"]);
+  });
+});
+
+describe("Boo Home", () => {
+  const entries = [["Boo", "https://growthlooplab.com/app"], ["Build", "https://kairmel.com/"], ["Box", "box.html"], ["Toolkits", "toolkits.html"]];
+
+  it("offers the add-on used last, never Toolkits or one that is gone", () => {
+    expect(lastUsed(entries, "Build")).toEqual(["Build", "https://kairmel.com/"]);
+    expect(lastUsed(entries, "Toolkits")).toBeNull();
+    expect(lastUsed(entries, "Team")).toBeNull();
+    expect(lastUsed(entries, null)).toBeNull();
+  });
+
+  it("shows no invented counts and reads Box from its status", () => {
+    const en = pickText("en-US");
+    expect(liveLine("Front Desk agents", en)).toBe("Calls today: coming soon");
+    expect(liveLine("Boo", en)).toBe("New orders: coming soon");
+    expect(liveLine("Box", en)).toBe("Box: checking…");
+    expect(liveLine("Box", en, true)).toBe("Box online");
+    expect(liveLine("Box", en, false)).toBe("Box offline");
+    expect(liveLine("Build", en)).toBe("");
+  });
+
+  it("speaks French to French systems and English otherwise", () => {
+    expect(liveLine("Box", pickText("fr-SN"), true)).toBe("Box en ligne");
+    expect(liveLine("Box", pickText("wo"), true)).toBe("Box online");
   });
 });
 

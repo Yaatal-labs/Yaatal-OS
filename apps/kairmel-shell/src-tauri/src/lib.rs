@@ -5,13 +5,9 @@ mod kairmel;
 mod menu;
 mod native_auth;
 #[cfg(desktop)]
-mod reachability;
-#[cfg(desktop)]
 mod sidecar;
 
 use std::sync::Arc;
-#[cfg(desktop)]
-use std::time::Duration;
 use std::time::Instant;
 
 use serde_json::{json, Value};
@@ -24,9 +20,9 @@ use native_auth::PendingLogin;
 use url::Url;
 
 const MAIN_WINDOW: &str = "main";
-const OFFLINE_PAGE: &str = "offline.html";
-#[cfg(desktop)]
-const REACHABILITY_TIMEOUT: Duration = Duration::from_secs(3);
+/// Boo Home, the first screen on every platform. It ships inside the app, so it
+/// is also what shows with no connection (file name kept for existing links).
+const HOME_PAGE: &str = "offline.html";
 
 /// Start a native Google sign-in: remember a fresh verifier and open the
 /// system browser at the start URL carrying the matching challenge.
@@ -119,7 +115,7 @@ fn workspace_links(
             "engine": founder.engine.as_ref().map(Url::as_str),
         }));
     }
-    require_bundled_page(&window, OFFLINE_PAGE)?;
+    require_bundled_page(&window, HOME_PAGE)?;
     Ok(json!({
         "kairmel": urls.creer.as_str(),
         "comma": founder.comma.as_ref().map(Url::as_str),
@@ -135,7 +131,8 @@ async fn box_status(
     window: WebviewWindow,
     founder: State<'_, config::FounderUrls>,
 ) -> Result<Value, &'static str> {
-    require_bundled_page(&window, BOX_PAGE)?;
+    require_bundled_page(&window, BOX_PAGE)
+        .or_else(|_| require_bundled_page(&window, HOME_PAGE))?;
     box_status::read(&founder.local_box).await
 }
 
@@ -164,15 +161,8 @@ pub fn run() {
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_opener::init())
         .setup(move |app| {
-            #[cfg(desktop)]
-            let start_url = if reachability::is_reachable(&urls.origin, REACHABILITY_TIMEOUT) {
-                WebviewUrl::External(urls.creer.clone())
-            } else {
-                WebviewUrl::App(OFFLINE_PAGE.into())
-            };
-
-            #[cfg(mobile)]
-            let start_url = WebviewUrl::App(OFFLINE_PAGE.into());
+            // Boo opens first (founder, 2026-12-18): Boo Home on desktop and mobile.
+            let start_url = WebviewUrl::App(HOME_PAGE.into());
             #[cfg(desktop)]
             app.manage(std::sync::Mutex::new(sidecar::Sidecar::start(&founder.local_box)));
 

@@ -3,18 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src __KAIRMEL_ORIGIN__ 'self' ipc: http://ipc.localhost https://ipc.localhost; base-uri 'none'; form-action 'none'" />
-    <title>Espaces de travail</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src __KAIRMEL_ORIGIN__ 'self' ipc: http://ipc.localhost https://ipc.localhost; base-uri 'none'; form-action 'none'" />
+    <title>Boo</title>
     <link rel="stylesheet" href="./brand.css" />
     <link rel="stylesheet" href="./workspace.css" />
     <script type="module" src="./launcher.mjs"></script>
   </head>
-  <body>
+  <body class="home">
     <main>
-      <h1>Espaces de travail</h1>
+      <h1 class="wordmark">Boo</h1>
       <p id="message" role="status"></p>
-      <ul id="workspaces"></ul>
-      <button id="retry" hidden type="button">Réessayer</button>
+      <p id="continue" hidden><a id="continue-link" class="continue" href="#"></a></p>
+      <ul id="workspaces" class="tiles"></ul>
+      <p class="foot"><a id="toolkits" hidden href="#">Toolkits</a></p>
     </main>
   </body>
 </html>
