@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 
 # ─── Config ────────────────────────────────────────────────────────────
 ENGINE_API_URL = os.getenv("ENGINE_API_URL", "http://yaatal-engine:8080").rstrip("/")
-ENGINE_CHECKOUT_BASE = os.getenv("ENGINE_CHECKOUT_BASE", "https://engine.njooba.com").rstrip("/")
+ENGINE_CHECKOUT_BASE = os.getenv("ENGINE_CHECKOUT_BASE", "https://engine.kairmel.com").rstrip("/")
 
 
 @dataclass
@@ -77,7 +77,7 @@ class DeliveryBridge:
         """
         Args:
             engine_api_url: Yaatal Engine API base URL (e.g. http://yaatal-engine:8080)
-            engine_checkout_base: Engine public-facing checkout base (e.g. https://engine.njooba.com)
+            engine_checkout_base: Engine public-facing checkout base (e.g. https://engine.kairmel.com)
             engine_api_key: API key for Engine authentication (if needed)
         """
         self.engine_api_url = engine_api_url.rstrip("/")

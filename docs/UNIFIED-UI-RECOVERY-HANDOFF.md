@@ -63,7 +63,7 @@ with `port in use`, kill the orphaned `python -m uvicorn` on 8484 and relaunch.
 - `pnpm --filter @yaatal/os-shell build` passed; the BOBO export regenerated
   the identical bundle hash (`index-b9c72d6c…`), which replaces the stale
   checkpoint bundle baked against `http://localhost:5150` — the new checkpoint
-  targets `https://engine.njooba.com` via `apps/shop/bobo-app/.env.production`.
+  targets `https://engine.kairmel.com` via `apps/shop/bobo-app/.env.production`.
 - `cargo fmt --check` passed.
 - `cargo clippy --features unified-ui --all-targets -- -D warnings` passed.
 - `cargo test --features unified-ui` passed: **31/31** (includes the new

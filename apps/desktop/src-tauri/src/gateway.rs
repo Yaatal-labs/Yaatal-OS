@@ -48,7 +48,7 @@ fn endpoint(base: &Url, path: &str) -> Result<Url> {
 
 fn engine() -> Result<Url> {
     http::engine_base(
-        &std::env::var("ENGINE_API_URL").unwrap_or_else(|_| "https://engine.njooba.com".into()),
+        &std::env::var("ENGINE_API_URL").unwrap_or_else(|_| "https://engine.kairmel.com".into()),
     )
 }
 

@@ -9,7 +9,7 @@
       "distribution": "internal",
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_ENGINE_API_URL": "https://engine.njooba.com"
+        "EXPO_PUBLIC_ENGINE_API_URL": "https://engine.kairmel.com"
       }
     },
     "development-simulator": {
@@ -24,13 +24,13 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_ENGINE_API_URL": "https://engine.njooba.com"
+        "EXPO_PUBLIC_ENGINE_API_URL": "https://engine.kairmel.com"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_ENGINE_API_URL": "https://engine.njooba.com"
+        "EXPO_PUBLIC_ENGINE_API_URL": "https://engine.kairmel.com"
       }
     }
   },

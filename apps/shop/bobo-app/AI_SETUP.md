@@ -40,7 +40,7 @@ React Native (BOBO App)
         |
    Groq AI (Llama 3)
         |
-   Engine API (engine.njooba.com)
+   Engine API (engine.kairmel.com)
 ```
 
 ## Setup Instructions
@@ -79,7 +79,7 @@ vercel env add GROQ_API_KEY
 cp .env.example .env
 
 # Edit .env
-EXPO_PUBLIC_ENGINE_API_URL=https://engine.njooba.com
+EXPO_PUBLIC_ENGINE_API_URL=https://engine.kairmel.com
 EXPO_PUBLIC_VERCEL_API_URL=https://your-deployment.vercel.app
 ```
 

@@ -160,7 +160,7 @@ impl SidecarConfig {
         // not chosen one, so both surfaces always target the same authority.
         .chain(std::iter::once((
             "ENGINE_API_URL".to_string(),
-            env::var("ENGINE_API_URL").unwrap_or_else(|_| "https://engine.njooba.com".to_string()),
+            env::var("ENGINE_API_URL").unwrap_or_else(|_| "https://engine.kairmel.com".to_string()),
         )))
         .collect();
 
@@ -622,7 +622,7 @@ fn os_login_blocking(
     password: String,
 ) -> Result<session::SanitizedSession, String> {
     let engine_url =
-        env::var("ENGINE_API_URL").unwrap_or_else(|_| "https://engine.njooba.com".to_string());
+        env::var("ENGINE_API_URL").unwrap_or_else(|_| "https://engine.kairmel.com".to_string());
     let generation = {
         let mut current = state.session.lock().map_err(|_| "session_unavailable")?;
         current.invalidate();
@@ -709,7 +709,7 @@ fn os_studio_bootstrap_grant(
         .engine_token()?
         .to_owned();
     let engine_url =
-        env::var("ENGINE_API_URL").unwrap_or_else(|_| "https://engine.njooba.com".to_string());
+        env::var("ENGINE_API_URL").unwrap_or_else(|_| "https://engine.kairmel.com".to_string());
     let body = session::engine_studio_bootstrap_start(&app, &engine_url, &token)?;
     session::validate_studio_bootstrap_grant(&body)
 }
