@@ -1,4 +1,7 @@
-# Kairmel shell
+# Boo app (shell)
+
+Ships as **Boo** (founder 2026-12-18): one app, add-ons Boo, Build, Team, Front Desk agents, Box. Folder, package and bundle ids still say kairmel (renaming them breaks updates); visuals: [DUET.md](DUET.md).
+
 
 A thin Tauri 2 shell for Kairmel, Comma, Bocalines, Gloop/Boo and receptionist, and the
 local AI box. The desktop **Workspaces** menu switches the same window between

@@ -13,30 +13,30 @@ describe("workspace launcher", () => {
     toolkits: "toolkits.html",
   };
 
-  it("uses configured links and opens the bundled Local box and Toolkits pages", () => {
+  it("uses configured links and opens the bundled Box and Toolkits pages", () => {
     expect(workspaceEntries(links)).toEqual([
-      ["Kairmel", links.kairmel],
-      ["Boo Teams", links.comma],
-      ["Bocalines (agent builder)", links.bocalines],
-      ["Gloop / Boo", links.gloop],
-      ["Local box", links.box],
+      ["Boo", links.gloop],
+      ["Build", links.kairmel],
+      ["Team", links.comma],
+      ["Front Desk agents", links.bocalines],
+      ["Box", links.box],
       ["Toolkits", links.toolkits],
     ]);
   });
 
-  it("omits Boo Teams when it is unset", () => {
+  it("omits Team when it is unset", () => {
     expect(workspaceEntries({ ...links, comma: null }).map(([label]) => label))
-      .toEqual(["Kairmel", "Bocalines (agent builder)", "Gloop / Boo", "Local box", "Toolkits"]);
+      .toEqual(["Boo", "Build", "Front Desk agents", "Box", "Toolkits"]);
   });
 
-  it("omits Bocalines when it is unset", () => {
+  it("omits Front Desk agents when it is unset", () => {
     expect(workspaceEntries({ ...links, bocalines: null }).map(([label]) => label))
-      .toEqual(["Kairmel", "Boo Teams", "Gloop / Boo", "Local box", "Toolkits"]);
+      .toEqual(["Boo", "Build", "Team", "Box", "Toolkits"]);
   });
 
   it("omits both optional workspaces when both are unset", () => {
     expect(workspaceEntries({ ...links, comma: null, bocalines: null }).map(([label]) => label))
-      .toEqual(["Kairmel", "Gloop / Boo", "Local box", "Toolkits"]);
+      .toEqual(["Boo", "Build", "Box", "Toolkits"]);
   });
 });
 

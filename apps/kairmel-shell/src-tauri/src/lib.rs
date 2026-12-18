@@ -99,6 +99,11 @@ fn require_bundled_page(window: &WebviewWindow, page: &str) -> Result<(), &'stat
     }
 }
 
+/// The Boo add-on entry opens the live Boo web app (/app) on the configured origin.
+pub(crate) fn boo_app(origin: &Url) -> Url {
+    origin.join("/app").unwrap_or_else(|_| origin.clone())
+}
+
 #[tauri::command]
 fn workspace_links(
     window: WebviewWindow,
@@ -119,7 +124,7 @@ fn workspace_links(
         "kairmel": urls.creer.as_str(),
         "comma": founder.comma.as_ref().map(Url::as_str),
         "bocalines": founder.bocalines.as_ref().map(Url::as_str),
-        "gloop": founder.gloop.as_str(),
+        "gloop": boo_app(&founder.gloop).as_str(),
         "box": BOX_PAGE,
         "toolkits": TOOLKITS_PAGE,
     }))
@@ -189,7 +194,7 @@ pub fn run() {
             let window = WebviewWindowBuilder::new(app, MAIN_WINDOW, start_url);
             #[cfg(desktop)]
             let window = window
-                .title("Kairmel")
+                .title("Boo")
                 .min_inner_size(900.0, 600.0)
                 .inner_size(1280.0, 800.0);
             window
@@ -213,7 +218,7 @@ pub fn run() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("error while building the Kairmel shell");
+        .expect("error while building the Boo app shell");
     app.run(|_app, _event| {
         #[cfg(desktop)]
         if matches!(_event, tauri::RunEvent::Exit) {

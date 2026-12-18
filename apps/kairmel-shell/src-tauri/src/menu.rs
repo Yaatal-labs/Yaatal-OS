@@ -20,11 +20,11 @@ const ID_DIRECT: &str = "kairmel-direct";
 const ID_COMPTE: &str = "kairmel-compte";
 
 const FOUNDER_ITEMS: [(&str, &str); 6] = [
-    ("workspace-kairmel", "Kairmel"),
-    ("workspace-comma", "Boo Teams"),
-    ("workspace-bocalines", "Bocalines (agent builder)"),
-    ("workspace-gloop", "Gloop / Boo"),
-    ("workspace-box", "Local box"),
+    ("workspace-gloop", "Boo"),
+    ("workspace-kairmel", "Build"),
+    ("workspace-comma", "Team"),
+    ("workspace-bocalines", "Front Desk agents"),
+    ("workspace-box", "Box"),
     ("workspace-toolkits", "Toolkits"),
 ];
 
@@ -33,7 +33,7 @@ fn founder_target(urls: &KairmelUrls, founder: &FounderUrls, id: &str) -> Option
         "workspace-kairmel" => Some(urls.creer.clone()),
         "workspace-comma" => founder.comma.clone(),
         "workspace-bocalines" => founder.bocalines.clone(),
-        "workspace-gloop" => Some(founder.gloop.clone()),
+        "workspace-gloop" => Some(crate::boo_app(&founder.gloop)),
         "workspace-box" => Some(crate::bundled_page(crate::BOX_PAGE)),
         "workspace-toolkits" => Some(crate::bundled_page(crate::TOOLKITS_PAGE)),
         _ => None,
@@ -52,13 +52,13 @@ pub fn install(app: &App, window_label: &'static str, urls: KairmelUrls, founder
     let compte = MenuItem::with_id(app, ID_COMPTE, "Compte", true, None::<&str>)?;
     let workspaces = Submenu::with_items(
         app,
-        "Kairmel",
+        "Build",
         true,
         &[
             &creer, &apps, &decouvrir, &boutique, &commandes, &argent, &direct, &compte,
         ],
     )?;
-    let switcher = Submenu::new(app, "Workspaces", true)?;
+    let switcher = Submenu::new(app, "Add-ons", true)?;
     for (id, label) in FOUNDER_ITEMS {
         if founder_target(&urls, &founder, id).is_some() {
             switcher.append(&MenuItem::with_id(app, id, label, true, None::<&str>)?)?;
@@ -144,7 +144,8 @@ mod tests {
             founder.bocalines,
         );
         assert_eq!(founder_target(&urls, &founder, "workspace-kairmel"), Some(urls.creer.clone()));
-        assert_eq!(founder_target(&urls, &founder, "workspace-gloop"), Some(founder.gloop.clone()));
+        assert_eq!(founder_target(&urls, &founder, "workspace-gloop"), Some(crate::boo_app(&founder.gloop)));
+        assert_eq!(crate::boo_app(&founder.gloop).as_str(), "https://growthlooplab.com/app");
         assert_eq!(founder_target(&urls, &founder, "workspace-box").unwrap().path(), "/box.html");
         assert_eq!(
             founder_target(&urls, &founder, "workspace-toolkits").unwrap().path(),
