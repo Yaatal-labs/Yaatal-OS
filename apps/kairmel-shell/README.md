@@ -1,4 +1,7 @@
-# Kairmel shell
+# Boo app (shell)
+
+Ships as **Boo** (founder 2026-12-18): one app, add-ons Boo, Build, Team, Front Desk agents, Box. Folder, package and bundle ids still say kairmel (renaming them breaks updates); visuals: [DUET.md](DUET.md).
+
 
 A thin Tauri 2 shell for Kairmel, Comma, Bocalines, Gloop/Boo and receptionist, and the
 local AI box. The desktop **Workspaces** menu switches the same window between
@@ -55,8 +58,7 @@ rebuilding. The installer lands in
 | `KAIRMEL_PATH_COMPTE` | `/settings` | Path for **Compte**. |
 
 Each path resolves against `KAIRMEL_URL` and must preserve its scheme, host and
-port (`src-tauri/src/config.rs`). Desktop opens **Créer** when Kairmel is reachable
-and falls back to the workspace launcher when it is offline.
+port (`src-tauri/src/config.rs`). **Boo Home** (`src/offline.template.html`, `src/launcher.mjs`) is the first screen on desktop and Android (founder, 2026-12-18). It is bundled, so it also shows with no connection. Tiles: Boo, Build, Team, Front Desk agents, Box, with Toolkits as a link; it offers the add-on used last, and the desktop **Add-ons** menu has **Boo Home** to come back.
 
 **Toolkits** opens from the desktop **Workspaces** menu and from the Android
 launcher. Gloop links to `/app` and `/api` on the configured Gloop origin and
@@ -234,7 +236,6 @@ apps/kairmel-shell/
   test/                   Vitest tests for src/offline.mjs
   src-tauri/
     src/kairmel.rs        URL validation + navigation allowlist (unit tested)
-    src/reachability.rs   startup TCP reachability probe
     src/config.rs         reads Kairmel / Marché URLs and workspace paths at build time
     src/menu.rs           desktop creator and merchant menu
     src/lib.rs            window setup, on_navigation handler, plugins

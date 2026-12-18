@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { routeSummary } from "../src/box.mjs";
 import { renderToolkits } from "../src/toolkits.mjs";
-import { workspaceEntries } from "../src/launcher.mjs";
+import { lastUsed, liveLine, pickText, workspaceEntries } from "../src/launcher.mjs";
 
 describe("workspace launcher", () => {
   const links = {
@@ -13,30 +13,56 @@ describe("workspace launcher", () => {
     toolkits: "toolkits.html",
   };
 
-  it("uses configured links and opens the bundled Local box and Toolkits pages", () => {
+  it("uses configured links and opens the bundled Box and Toolkits pages", () => {
     expect(workspaceEntries(links)).toEqual([
-      ["Kairmel", links.kairmel],
-      ["Boo Teams", links.comma],
-      ["Bocalines (agent builder)", links.bocalines],
-      ["Gloop / Boo", links.gloop],
-      ["Local box", links.box],
+      ["Boo", links.gloop],
+      ["Build", links.kairmel],
+      ["Team", links.comma],
+      ["Front Desk agents", links.bocalines],
+      ["Box", links.box],
       ["Toolkits", links.toolkits],
     ]);
   });
 
-  it("omits Boo Teams when it is unset", () => {
+  it("omits Team when it is unset", () => {
     expect(workspaceEntries({ ...links, comma: null }).map(([label]) => label))
-      .toEqual(["Kairmel", "Bocalines (agent builder)", "Gloop / Boo", "Local box", "Toolkits"]);
+      .toEqual(["Boo", "Build", "Front Desk agents", "Box", "Toolkits"]);
   });
 
-  it("omits Bocalines when it is unset", () => {
+  it("omits Front Desk agents when it is unset", () => {
     expect(workspaceEntries({ ...links, bocalines: null }).map(([label]) => label))
-      .toEqual(["Kairmel", "Boo Teams", "Gloop / Boo", "Local box", "Toolkits"]);
+      .toEqual(["Boo", "Build", "Team", "Box", "Toolkits"]);
   });
 
   it("omits both optional workspaces when both are unset", () => {
     expect(workspaceEntries({ ...links, comma: null, bocalines: null }).map(([label]) => label))
-      .toEqual(["Kairmel", "Gloop / Boo", "Local box", "Toolkits"]);
+      .toEqual(["Boo", "Build", "Box", "Toolkits"]);
+  });
+});
+
+describe("Boo Home", () => {
+  const entries = [["Boo", "https://growthlooplab.com/app"], ["Build", "https://kairmel.com/"], ["Box", "box.html"], ["Toolkits", "toolkits.html"]];
+
+  it("offers the add-on used last, never Toolkits or one that is gone", () => {
+    expect(lastUsed(entries, "Build")).toEqual(["Build", "https://kairmel.com/"]);
+    expect(lastUsed(entries, "Toolkits")).toBeNull();
+    expect(lastUsed(entries, "Team")).toBeNull();
+    expect(lastUsed(entries, null)).toBeNull();
+  });
+
+  it("shows no invented counts and reads Box from its status", () => {
+    const en = pickText("en-US");
+    expect(liveLine("Front Desk agents", en)).toBe("Calls today: coming soon");
+    expect(liveLine("Boo", en)).toBe("New orders: coming soon");
+    expect(liveLine("Box", en)).toBe("Box: checking…");
+    expect(liveLine("Box", en, true)).toBe("Box online");
+    expect(liveLine("Box", en, false)).toBe("Box offline");
+    expect(liveLine("Build", en)).toBe("");
+  });
+
+  it("speaks French to French systems and English otherwise", () => {
+    expect(liveLine("Box", pickText("fr-SN"), true)).toBe("Box en ligne");
+    expect(liveLine("Box", pickText("wo"), true)).toBe("Box online");
   });
 });
 
