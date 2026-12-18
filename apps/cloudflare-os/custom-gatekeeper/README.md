@@ -13,7 +13,7 @@ described below is the part to read before changing anything.
 |---|---|---|
 | Token rail: credit sold, credit consumed, refusals, per-model and per-day series | `GET https://api.kairmel.com/admin/usage?days=N` | `TOKEN_GATEWAY_ADMIN_TOKEN` |
 | Commerce rail: registrations, buyer escrow actions, Wave webhook events | `POST https://eu.i.posthog.com/api/projects/<id>/query/` | `POSTHOG_PERSONAL_API_KEY`, `POSTHOG_PROJECT_ID` |
-| Health: Engine and gateway liveness | `https://engine.njooba.com/health`, `https://api.kairmel.com/v1/models` | none, deliberately |
+| Health: Engine and gateway liveness | `https://engine.kairmel.com/health`, `https://api.kairmel.com/v1/models` | none, deliberately |
 
 The two PostHog keys are not interchangeable. The Engine ingests with a project key (`phc_...`); this
 board queries with a personal key (`phx_...`, scope `query:read`). They are separate secrets and

@@ -13,15 +13,15 @@ them as OBS overlays.
 Wired to the Yaatal Engine:
   - Fetches product info from Engine GET /api/catalog/:id for display labels
   - Generates QR codes with Engine product URLs:
-    Product info: https://engine.njooba.com/i/:product_id
-    Checkout:     https://engine.njooba.com/c/:product_id
-    Live session: https://engine.njooba.com/l/:session_id/:product_id
+    Product info: https://engine.kairmel.com/i/:product_id
+    Checkout:     https://engine.kairmel.com/c/:product_id
+    Live session: https://engine.kairmel.com/l/:session_id/:product_id
 
 Deep link structure:
-  https://engine.njooba.com/m/{merchant_id}           → merchant store
-  https://engine.njooba.com/i/{product_id}            → item details
-  https://engine.njooba.com/c/{product_id}            → direct checkout
-  https://engine.njooba.com/l/{session_id}/{product}  → live session item (tracked)
+  https://engine.kairmel.com/m/{merchant_id}           → merchant store
+  https://engine.kairmel.com/i/{product_id}            → item details
+  https://engine.kairmel.com/c/{product_id}            → direct checkout
+  https://engine.kairmel.com/l/{session_id}/{product}  → live session item (tracked)
 
 The live session link includes the stream session ID so the Engine can
 attribute the purchase to the specific livestream that drove it.
@@ -40,7 +40,7 @@ logger = logging.getLogger(__name__)
 
 # ─── Config ────────────────────────────────────────────────────────────
 ENGINE_API_URL = os.getenv("ENGINE_API_URL", "http://yaatal-engine:8080").rstrip("/")
-ENGINE_CHECKOUT_BASE = os.getenv("ENGINE_CHECKOUT_BASE", "https://engine.njooba.com").rstrip("/")
+ENGINE_CHECKOUT_BASE = os.getenv("ENGINE_CHECKOUT_BASE", "https://engine.kairmel.com").rstrip("/")
 
 
 @dataclass

@@ -92,7 +92,7 @@ BOBO/
 | Mobile | React Native 0.76 + Expo 54 |
 | State | Zustand |
 | Offline | IntentQueue (coming) · PowerSync (legacy, parked) |
-| Backend | Yaatal Engine (Rust, engine.njooba.com) |
+| Backend | Yaatal Engine (Rust, engine.kairmel.com) |
 | Navigation | React Navigation 6 |
 
 ## Current Status
@@ -112,7 +112,7 @@ Copy `.env.example` to `.env`:
 
 ```bash
 # The only thing you really need
-EXPO_PUBLIC_ENGINE_API_URL=https://engine.njooba.com
+EXPO_PUBLIC_ENGINE_API_URL=https://engine.kairmel.com
 
 # Dead vars — do not set. Kept in .env.example for rollback reference only.
 # EXPO_PUBLIC_SUPABASE_URL=
@@ -192,7 +192,7 @@ BOBO/
 | Mobile | React Native 0.76 + Expo 54 |
 | État | Zustand |
 | Hors ligne | IntentQueue (à venir) · PowerSync (legacy, garé) |
-| Backend | Yaatal Engine (Rust, engine.njooba.com) |
+| Backend | Yaatal Engine (Rust, engine.kairmel.com) |
 | Navigation | React Navigation 6 |
 
 ## État Actuel
@@ -212,7 +212,7 @@ Copie `.env.example` vers `.env` :
 
 ```bash
 # Seule chose vraiment nécessaire
-EXPO_PUBLIC_ENGINE_API_URL=https://engine.njooba.com
+EXPO_PUBLIC_ENGINE_API_URL=https://engine.kairmel.com
 
 # Variables mortes — ne pas configurer. Conservées dans .env.example pour référence de rollback.
 # EXPO_PUBLIC_SUPABASE_URL=

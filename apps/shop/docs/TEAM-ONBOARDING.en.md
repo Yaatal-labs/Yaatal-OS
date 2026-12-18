@@ -13,13 +13,13 @@
 ```
 ┌─────────────┐     HTTP/JSON      ┌─────────────────────────┐
 │  BOBO App   │ ◄───────────────► │  Yaatal Engine (Rust)   │
-│  (Expo 54)  │   Bearer token    │  engine.njooba.com         │
+│  (Expo 54)  │   Bearer token    │  engine.kairmel.com         │
 └─────────────┘                    └─────────────────────────┘
 ```
 
 - **BOBO App** → proposes actions via HTTP
 - **IntentQueue** → local cache, flush on reconnect *(coming soon)*
-- **Engine** → Rust API (engine.njooba.com), single source of truth
+- **Engine** → Rust API (engine.kairmel.com), single source of truth
 - **Postgres** → canonical data with audit gate
 
 ⚠️ **PowerSync is parked.** Files are still in the repo as a rollback parachute, but startup is stopped. Do not wire new features through it.
@@ -61,7 +61,7 @@ We are not against offline. We are against **offline that nobody controls**. In 
 | Feature | Status | Evidence |
 |---------|--------|----------|
 | BOBO web app | ✅ Deployed | `https://bobo-6g9.pages.dev` |
-| Engine API | ✅ Deployed | `https://engine.njooba.com` |
+| Engine API | ✅ Deployed | `https://engine.kairmel.com` |
 | Auth (login, register) | ✅ Working | `POST /api/auth/register`, `POST /api/auth/login` |
 | Product catalog | ✅ Working | `GET /api/products` |
 | Checkout (cash) | ✅ Working | Completes immediately |
@@ -84,7 +84,7 @@ git checkout codex/bobo-engine-netlify-integration
 pnpm install --frozen-lockfile
 
 # 3. Env — only this one matters
-EXPO_PUBLIC_ENGINE_API_URL=https://engine.njooba.com
+EXPO_PUBLIC_ENGINE_API_URL=https://engine.kairmel.com
 
 # 4. Type-check and build
 pnpm --filter bobo-app type-check
@@ -133,7 +133,7 @@ rg -n "yaatal-engine-production" bobo-app/dist/_expo/static/js/web # should find
 | Yaatal Engine repo | `https://github.com/Yaatal-labs/Yaatal-Engine` |
 | Engine PR #28 (BOBO bridge) | `https://github.com/Yaatal-labs/Yaatal-Engine/pull/28` |
 | BOBO web (deployed) | `https://bobo-6g9.pages.dev` |
-| Engine API (deployed) | `https://engine.njooba.com/health` |
+| Engine API (deployed) | `https://engine.kairmel.com/health` |
 
 ---
 

@@ -317,7 +317,7 @@
   function renderHealth(target, report) {
     clear(target);
     target.append(
-      healthRow("Moteur Yaatal", "engine.njooba.com", report.engine),
+      healthRow("Moteur Yaatal", "engine.kairmel.com", report.engine),
       healthRow("Passerelle de jetons", "api.kairmel.com", report.gateway),
     );
   }

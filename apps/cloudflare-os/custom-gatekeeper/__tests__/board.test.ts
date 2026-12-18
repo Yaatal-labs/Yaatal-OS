@@ -309,7 +309,7 @@ describe("health", () => {
     expect(report.engine.ok).toBe(true);
     expect(report.gateway).toMatchObject({ ok: false, detail: "HTTP 503" });
     const urls = fetchMock.mock.calls.map(([url]) => url as string);
-    expect(urls).toContain("https://engine.njooba.com/health");
+    expect(urls).toContain("https://engine.kairmel.com/health");
     expect(urls).toContain("https://api.kairmel.com/v1/models");
     for (const [, init] of fetchMock.mock.calls as unknown as [string, RequestInit][]) {
       expect(init.headers).not.toHaveProperty("authorization");

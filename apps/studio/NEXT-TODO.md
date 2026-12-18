@@ -79,7 +79,7 @@ Current state:
 - [ ] Meta Business Account verification (your action)
 - [ ] Get WABA credentials (WHATSAPP_TOKEN, WHATSAPP_PHONE_ID, WHATSAPP_APP_SECRET, WHATSAPP_VERIFY_TOKEN)
 - [ ] Set env vars on Engine container + restart
-- [ ] Register webhook: https://engine.njooba.com/webhooks/whatsapp
+- [ ] Register webhook: https://engine.kairmel.com/webhooks/whatsapp
 - [ ] Test: send WhatsApp message → verify auto-reply
 
 ### 5. GPU-gated work (all prepped, waiting on compute)

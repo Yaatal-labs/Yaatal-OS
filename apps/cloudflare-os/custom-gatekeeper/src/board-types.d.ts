@@ -174,7 +174,7 @@ export interface ServiceHealth {
 /** Liveness of both live services, probed when the call is made. */
 export interface HealthReport {
   at: string;
-  /** The Engine at engine.njooba.com. */
+  /** The Engine at engine.kairmel.com. */
   engine: ServiceHealth;
   /** The token gateway at api.kairmel.com. */
   gateway: ServiceHealth;

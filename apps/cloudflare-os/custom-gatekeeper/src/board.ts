@@ -33,7 +33,7 @@ import type {
 // look configured in local dev and be silently absent in production, which is the worst of both.
 // Changing an upstream is a one-line source change and a redeploy.
 const TOKEN_GATEWAY_URL = "https://api.kairmel.com";
-const ENGINE_URL = "https://engine.njooba.com";
+const ENGINE_URL = "https://engine.kairmel.com";
 const POSTHOG_HOST = "https://eu.i.posthog.com";
 
 const DEFAULT_DAYS = 30;
