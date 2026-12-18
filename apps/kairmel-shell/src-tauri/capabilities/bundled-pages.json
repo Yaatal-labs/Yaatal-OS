@@ -1,0 +1,7 @@
+{
+  "identifier": "bundled-pages",
+  "description": "Local assets can request configured links and read box status. The commands also check the invoking page.",
+  "local": true,
+  "windows": ["main"],
+  "permissions": ["allow-workspace-links", "allow-box-status"]
+}

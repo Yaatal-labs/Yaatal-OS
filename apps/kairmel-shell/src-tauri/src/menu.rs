@@ -7,6 +7,7 @@ use tauri::menu::{Menu, MenuEvent, MenuItem, Submenu};
 use tauri::{App, Manager};
 use url::Url;
 
+use crate::config::FounderUrls;
 use crate::kairmel::KairmelUrls;
 
 const ID_CREER: &str = "kairmel-creer";
@@ -18,8 +19,29 @@ const ID_ARGENT: &str = "kairmel-argent";
 const ID_DIRECT: &str = "kairmel-direct";
 const ID_COMPTE: &str = "kairmel-compte";
 
+const FOUNDER_ITEMS: [(&str, &str); 6] = [
+    ("workspace-kairmel", "Kairmel"),
+    ("workspace-comma", "Boo Teams"),
+    ("workspace-bocalines", "Bocalines (agent builder)"),
+    ("workspace-gloop", "Gloop / Boo"),
+    ("workspace-box", "Local box"),
+    ("workspace-toolkits", "Toolkits"),
+];
+
+fn founder_target(urls: &KairmelUrls, founder: &FounderUrls, id: &str) -> Option<Url> {
+    match id {
+        "workspace-kairmel" => Some(urls.creer.clone()),
+        "workspace-comma" => founder.comma.clone(),
+        "workspace-bocalines" => founder.bocalines.clone(),
+        "workspace-gloop" => Some(founder.gloop.clone()),
+        "workspace-box" => Some(crate::bundled_page(crate::BOX_PAGE)),
+        "workspace-toolkits" => Some(crate::bundled_page(crate::TOOLKITS_PAGE)),
+        _ => None,
+    }
+}
+
 /// Build and attach the window menu, and wire its clicks to navigation.
-pub fn install(app: &App, window_label: &'static str, urls: KairmelUrls) -> tauri::Result<()> {
+pub fn install(app: &App, window_label: &'static str, urls: KairmelUrls, founder: FounderUrls) -> tauri::Result<()> {
     let creer = MenuItem::with_id(app, ID_CREER, "Créer", true, None::<&str>)?;
     let apps = MenuItem::with_id(app, ID_APPS, "Mes apps", true, None::<&str>)?;
     let decouvrir = MenuItem::with_id(app, ID_DECOUVRIR, "Découvrir", true, None::<&str>)?;
@@ -36,10 +58,16 @@ pub fn install(app: &App, window_label: &'static str, urls: KairmelUrls) -> taur
             &creer, &apps, &decouvrir, &boutique, &commandes, &argent, &direct, &compte,
         ],
     )?;
-    let menu = Menu::with_items(app, &[&workspaces])?;
+    let switcher = Submenu::new(app, "Workspaces", true)?;
+    for (id, label) in FOUNDER_ITEMS {
+        if founder_target(&urls, &founder, id).is_some() {
+            switcher.append(&MenuItem::with_id(app, id, label, true, None::<&str>)?)?;
+        }
+    }
+    let menu = Menu::with_items(app, &[&switcher, &workspaces])?;
     app.set_menu(menu)?;
 
-    app.on_menu_event(move |app, event| handle_menu_event(app, event, window_label, &urls));
+    app.on_menu_event(move |app, event| handle_menu_event(app, event, window_label, &urls, &founder));
 
     Ok(())
 }
@@ -49,12 +77,15 @@ fn handle_menu_event(
     event: MenuEvent,
     window_label: &str,
     urls: &KairmelUrls,
+    founder: &FounderUrls,
 ) {
-    let Some(target) = target_for_menu_id(urls, event.id().as_ref()) else {
+    let id = event.id().as_ref();
+    let Some(target) = founder_target(urls, founder, id)
+        .or_else(|| target_for_menu_id(urls, id).cloned()) else {
         return;
     };
     if let Some(window) = app.get_webview_window(window_label) {
-        let _ = window.navigate(target.clone());
+        let _ = window.navigate(target);
         let _ = window.set_focus();
     }
 }
@@ -91,6 +122,34 @@ mod tests {
             direct: target("merchant/live"),
             compte: target("merchant/account"),
         }
+    }
+
+    #[test]
+    fn switcher_uses_configured_destinations_and_omits_unset_workspaces() {
+        let urls = configured_urls();
+        let mut founder = FounderUrls {
+            comma: None,
+            bocalines: None,
+            engine: None,
+            gloop: Url::parse("https://growthlooplab.com/boo").unwrap(),
+            local_box: Url::parse("http://127.0.0.1:8000").unwrap(),
+        };
+        assert_eq!(founder_target(&urls, &founder, "workspace-comma"), None);
+        founder.comma = Some(Url::parse("https://comma.example/").unwrap());
+        assert_eq!(founder_target(&urls, &founder, "workspace-comma"), founder.comma);
+        assert_eq!(founder_target(&urls, &founder, "workspace-bocalines"), None);
+        founder.bocalines = Some(Url::parse("https://bocalines.example/agents").unwrap());
+        assert_eq!(
+            founder_target(&urls, &founder, "workspace-bocalines"),
+            founder.bocalines,
+        );
+        assert_eq!(founder_target(&urls, &founder, "workspace-kairmel"), Some(urls.creer.clone()));
+        assert_eq!(founder_target(&urls, &founder, "workspace-gloop"), Some(founder.gloop.clone()));
+        assert_eq!(founder_target(&urls, &founder, "workspace-box").unwrap().path(), "/box.html");
+        assert_eq!(
+            founder_target(&urls, &founder, "workspace-toolkits").unwrap().path(),
+            "/toolkits.html",
+        );
     }
 
     #[test]
